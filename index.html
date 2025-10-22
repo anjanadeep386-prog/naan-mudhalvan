@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Form Validation - Naan Mudhalvan (Single File)</title>
+
+    <style>
+        /* style.css content starts here */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #e9eef2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 420px;
+        }
+        h2 {
+            text-align: center;
+            color: #004c99;
+            margin-bottom: 25px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #333;
+        }
+        input[type="text"],
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        /* --- Feedback Styling --- */
+        .form-group.error input {
+            border-color: #e74c3c;
+            background-color: #fceae9;
+        }
+        .form-group.success input {
+            border-color: #2ecc71;
+            background-color: #ebf9f1;
+        }
+        .error-text {
+            color: #e74c3c;
+            font-size: 0.85em;
+            margin-top: 5px;
+            height: 1.2em;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 17px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        /* General Message Box Styling */
+        .message {
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: bold;
+            display: none; /* Hidden by default */
+        }
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        /* style.css content ends here */
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Naan Mudhalvan Registration 📝</h2>
+        <div id="general-message" class="message"></div>
+
+        <form id="registrationForm">
+            
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="Enter your username (Min 5 chars)">
+                <div class="error-text" id="username-error"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="Enter a valid email address">
+                <div class="error-text" id="email-error"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Min 8 characters">
+                <div class="error-text" id="password-error"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Re-enter password">
+                <div class="error-text" id="confirmPassword-error"></div>
+            </div>
+
+            <button type="submit">Register</button>
+        </form>
+    </div>
+<div style="text-align: center; margin-top: 20px;">
+    <p style="font-size: 0.9em; color: #777;">
+        Have suggestions? Give us <a href="feedback.html" style="color: #007bff; text-decoration: none;">Feedback here.</a>
+    </p>
+</div>
+
+    <script>
+        // script.js content starts here
+
+        // 1. DOM Element References
+        const form = document.getElementById('registrationForm');
+        const generalMessage = document.getElementById('general-message');
+
+        const elements = {
+            username: { input: document.getElementById('username'), error: document.getElementById('username-error') },
+            email: { input: document.getElementById('email'), error: document.getElementById('email-error') },
+            password: { input: document.getElementById('password'), error: document.getElementById('password-error') },
+            confirmPassword: { input: document.getElementById('confirmPassword'), error: document.getElementById('confirmPassword-error') }
+        };
+
+
+        // --- Helper Functions to Control Visual Feedback ---
+
+        function showError(inputElement, errorElement, message) {
+            errorElement.textContent = message;
+            const formGroup = inputElement.parentElement;
+            formGroup.classList.remove('success');
+            formGroup.classList.add('error');
+            return false;
+        }
+
+        function showSuccess(inputElement, errorElement) {
+            errorElement.textContent = '';
+            const formGroup = inputElement.parentElement;
+            formGroup.classList.remove('error');
+            formGroup.classList.add('success');
+            return true;
+        }
+
+        function displayGeneralMessage(message, type) {
+            generalMessage.textContent = message;
+            generalMessage.className = `message ${type}`;
+            generalMessage.style.display = 'block';
+        }
+
+
+        // --- Individual Validation Functions ---
+
+        function checkUsername() {
+            const value = elements.username.input.value.trim();
+            const minLength = 5;
+            if (value === '') {
+                return showError(elements.username.input, elements.username.error, 'Username is required.');
+            } else if (value.length < minLength) {
+                return showError(elements.username.input, elements.username.error, `Username must be at least ${minLength} characters.`);
+            } else {
+                return showSuccess(elements.username.input, elements.username.error);
+            }
+        }
+
+        function checkEmail() {
+            const value = elements.email.input.value.trim();
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; 
+
+            if (value === '') {
+                return showError(elements.email.input, elements.email.error, 'Email is required.');
+            } else if (!emailRegex.test(value)) {
+                return showError(elements.email.input, elements.email.error, 'Email is not valid.');
+            } else {
+                return showSuccess(elements.email.input, elements.email.error);
+            }
+        }
+
+       function checkPassword() {
+    const value = elements.password.input.value.trim();
+    const minLength = 8; // Simplified: just check for 8 characters
+
+    if (value === '') {
+        return showError(elements.password.input, elements.password.error, 'Password is required.');
+    } else if (value.length < minLength) {
+        // Updated error message for the simpler rule
+        return showError(elements.password.input, elements.password.error, `Password must be at least ${minLength} characters.`);
+    } else {
+        // This MUST be called for the field to turn green and for the form to submit
+        return showSuccess(elements.password.input, elements.password.error);
+    }
+}
+
+        function checkConfirmPassword() {
+            const passwordValue = elements.password.input.value.trim();
+            const confirmValue = elements.confirmPassword.input.value.trim();
+
+            if (confirmValue === '') {
+                return showError(elements.confirmPassword.input, elements.confirmPassword.error, 'Confirm password is required.');
+            } else if (passwordValue !== confirmValue) {
+                return showError(elements.confirmPassword.input, elements.confirmPassword.error, '❌ Passwords do not match.');
+            } else {
+                return showSuccess(elements.confirmPassword.input, elements.confirmPassword.error);
+            }
+        }
+
+
+        // --- Main Form Submission Handler ---
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Clear any previous general message
+            generalMessage.style.display = 'none';
+
+            // Run ALL validation checks
+            const isUsernameValid = checkUsername();
+            const isEmailValid = checkEmail();
+            const isPasswordValid = checkPassword();
+            const isConfirmPasswordValid = checkConfirmPassword();
+
+            // Check if ALL validations passed
+            if (isUsernameValid && isEmailValid && isPasswordValid && isConfirmPasswordValid) {
+                displayGeneralMessage('✅ Successfully Registered for the Naan Mudhalvan Program!', 'success');
+            } else {
+                displayGeneralMessage('🚨 Registration failed! Please correct the errors above.', 'error');
+            }
+        });
+        // script.js content ends here
+    </script>
+</body>
+</html>
